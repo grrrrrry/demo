@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Dorik – Build Websites with the Power of AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&family=Exo+2:ital,wght@0,200;0,300;0,400;0,600;1,300&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+
+:root{
+  --bg:       #080b14;
+  --bg2:      #0d1120;
+  --bg3:      #111827;
+  --purple:   #a855f7;
+  --purple2:  #7c3aed;
+  --purple-glow: rgba(168,85,247,0.35);
+  --orange:   #f97316;
+  --orange2:  #ea580c;
+  --cyan:     #22d3ee;
+  --cyan2:    #06b6d4;
+  --pink:     #ec4899;
+  --text:     #e2e8f0;
+  --muted:    #64748b;
+  --border:   rgba(168,85,247,0.2);
+  --glow-p:   0 0 40px rgba(168,85,247,0.4);
+  --glow-o:   0 0 40px rgba(249,115,22,0.4);
+  --glow-c:   0 0 40px rgba(34,211,238,0.4);
+}
+
+body{
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 400;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ─── CUSTOM CURSOR ─── */
+#cursor{
+  position:fixed;width:20px;height:20px;
+  border:2px solid var(--purple);
+  pointer-events:none;z-index:9999;
+  transform:translate(-50%,-50%) rotate(45deg);
+  transition:width .2s,height .2s,border-color .2s,background .2s;
+}
+#cursor-inner{
+  position:fixed;width:6px;height:6px;
+  background:var(--orange);
+  pointer-events:none;z-index:9999;
+  transform:translate(-50%,-50%);
+  transition:left .05s,top .05s;
+}
+body *:hover ~ #cursor,
+a:hover ~ #cursor, button:hover ~ #cursor{
+  width:40px;height:40px;
+  background:rgba(168,85,247,0.1);
+  border-color:var(--orange);
+}
+
+/* ─── PARTICLE CANVAS ─── */
+#particles{
+  position:fixed;top:0;left:0;width:100%;height:100%;
+  pointer-events:none;z-index:0;opacity:0.6;
+}
+
+/* ─── HEX GRID OVERLAY ─── */
+.hex-overlay{
+  position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0.03;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100'%3E%3Cpath d='M28 66L0 50V18L28 2l28 16v32L28 66z' fill='none' stroke='%23a855f7' stroke-width='1'/%3E%3C/svg%3E");
+  background-size:56px 100px;
+}
+
+/* ─── NOISE TEXTURE ─── */
+body::after{
+  content:'';position:fixed;inset:0;z-index:1;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  opacity:0.25;
+}
+
+/* ─── NAV ─── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:600;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 60px;height:70px;
+  background:rgba(8,11,20,0.85);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+}
+nav::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--purple),var(--orange),transparent);
+  opacity:0.5;
+}
+.logo{
+  font-family:'Orbitron',monospace;
+  font-weight:800;font-size:1.4rem;letter-spacing:4px;
+  background:linear-gradient(135deg,var(--purple),var(--orange));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  text-shadow:none;filter:drop-shadow(0 0 12px var(--purple));
+}
+.nav-links{display:flex;gap:32px;list-style:none}
+.nav-links a{
+  color:var(--muted);text-decoration:none;
+  font-family:'Rajdhani',sans-serif;font-weight:600;font-size:0.82rem;
+  letter-spacing:2px;text-transform:uppercase;transition:all .25s;position:relative;
+}
+.nav-links a::after{
+  content:'';position:absolute;bottom:-4px;left:0;width:0;height:2px;
+  background:linear-gradient(90deg,var(--purple),var(--orange));
+  transition:width .3s ease;box-shadow:var(--glow-p);
+}
+.nav-links a:hover{color:var(--purple)}
+.nav-links a:hover::after{width:100%}
+.nav-actions{display:flex;gap:12px;align-items:center}
+.btn-ghost{
+  background:none;border:1px solid rgba(168,85,247,0.3);color:var(--muted);
+  font-family:'Rajdhani',sans-serif;font-weight:600;font-size:0.8rem;letter-spacing:2px;text-transform:uppercase;
+  padding:8px 20px;cursor:pointer;transition:all .25s;
+}
+.btn-ghost:hover{border-color:var(--purple);color:var(--purple);box-shadow:var(--glow-p)}
+.btn-nav{
+  background:linear-gradient(135deg,var(--purple2),var(--purple));
+  color:#fff;border:none;
+  font-family:'Orbitron',monospace;font-weight:600;font-size:0.72rem;letter-spacing:2px;
+  padding:10px 24px;cursor:pointer;transition:all .3s;
+  clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);
+}
+.btn-nav:hover{
+  background:linear-gradient(135deg,var(--orange2),var(--orange));
+  box-shadow:var(--glow-o);transform:translateY(-2px);
+}
+
+/* ─── WRAPPER ─── */
+.wrapper{position:relative;z-index:10}
+
+/* ─── HERO ─── */
+.hero{
+  min-height:100vh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:110px 40px 80px;
+  position:relative;overflow:hidden;
+}
+.hero-scanline{
+  position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(168,85,247,0.015) 3px,rgba(168,85,247,0.015) 4px);
+}
+.hero-radial{
+  position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 0%,rgba(168,85,247,0.18) 0%,transparent 60%),
+    radial-gradient(ellipse 40% 40% at 80% 80%,rgba(249,115,22,0.1) 0%,transparent 50%),
+    radial-gradient(ellipse 40% 40% at 20% 70%,rgba(34,211,238,0.08) 0%,transparent 50%);
+}
+/* corner brackets */
+.hero::before,.hero::after{
+  content:'';position:absolute;width:60px;height:60px;
+  border-color:var(--purple);border-style:solid;opacity:0.6;
+}
+.hero::before{top:90px;left:40px;border-width:2px 0 0 2px;box-shadow:-4px -4px 15px rgba(168,85,247,0.4)}
+.hero::after{bottom:40px;right:40px;border-width:0 2px 2px 0;box-shadow:4px 4px 15px rgba(168,85,247,0.4)}
+
+.hero-tag{
+  display:inline-flex;align-items:center;gap:10px;
+  background:rgba(168,85,247,0.08);
+  border:1px solid rgba(168,85,247,0.4);
+  color:var(--purple);font-family:'Orbitron',monospace;font-size:0.65rem;
+  letter-spacing:3px;text-transform:uppercase;padding:8px 22px;
+  margin-bottom:32px;
+  clip-path:polygon(6px 0%,100% 0%,calc(100%-6px) 100%,0% 100%);
+  animation:fadeUp .7s .2s ease both;
+}
+.tag-dot{width:8px;height:8px;background:var(--orange);animation:tagBlink 1.5s infinite}
+@keyframes tagBlink{0%,100%{opacity:1;box-shadow:0 0 8px var(--orange)}50%{opacity:0.3;box-shadow:none}}
+
+.hero h1{
+  font-family:'Orbitron',monospace;
+  font-size:clamp(2.4rem,6vw,6rem);
+  font-weight:900;line-height:1.0;letter-spacing:-1px;
+  text-transform:uppercase;
+  animation:fadeUp .8s .35s ease both;
+  position:relative;
+}
+.hero h1 .line1{
+  display:block;color:var(--text);
+  text-shadow:0 0 60px rgba(168,85,247,0.3);
+}
+.hero h1 .line2{
+  display:block;
+  background:linear-gradient(135deg,var(--purple) 0%,var(--orange) 50%,var(--cyan) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 20px var(--purple));
+  animation:gradientShift 4s ease infinite alternate;
+}
+@keyframes gradientShift{
+  0%{filter:drop-shadow(0 0 20px var(--purple))}
+  100%{filter:drop-shadow(0 0 20px var(--orange))}
+}
+.hero h1 .line3{
+  display:block;color:var(--text);font-size:0.55em;font-weight:400;
+  letter-spacing:8px;color:var(--muted);margin-top:10px;
+  font-family:'Rajdhani',sans-serif;
+}
+
+.hero-sub{
+  max-width:600px;margin:28px auto 0;
+  color:var(--muted);font-size:1.05rem;line-height:1.85;font-weight:400;
+  animation:fadeUp .8s .5s ease both;
+}
+
+.hero-cta{
+  display:flex;gap:16px;margin-top:44px;justify-content:center;flex-wrap:wrap;
+  animation:fadeUp .8s .65s ease both;
+}
+.btn-xl{
+  background:linear-gradient(135deg,var(--purple2),var(--purple));
+  color:#fff;border:none;
+  font-family:'Orbitron',monospace;font-weight:700;font-size:0.75rem;letter-spacing:3px;
+  text-transform:uppercase;padding:16px 44px;cursor:pointer;
+  clip-path:polygon(12px 0%,100% 0%,calc(100% - 12px) 100%,0% 100%);
+  transition:all .3s;position:relative;overflow:hidden;
+}
+.btn-xl::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,var(--orange2),var(--orange));
+  opacity:0;transition:opacity .3s;
+}
+.btn-xl:hover::before{opacity:1}
+.btn-xl:hover{box-shadow:var(--glow-o),var(--glow-p);transform:translateY(-3px)}
+.btn-xl span{position:relative;z-index:1}
+.btn-sec{
+  background:transparent;border:1px solid rgba(168,85,247,0.5);color:var(--purple);
+  font-family:'Orbitron',monospace;font-weight:600;font-size:0.72rem;letter-spacing:3px;
+  text-transform:uppercase;padding:16px 44px;cursor:pointer;
+  clip-path:polygon(12px 0%,100% 0%,calc(100% - 12px) 100%,0% 100%);
+  transition:all .3s;
+}
+.btn-sec:hover{background:rgba(168,85,247,0.1);box-shadow:var(--glow-p);color:#fff}
+
+.hero-stats{
+  display:flex;gap:0;margin-top:70px;
+  border:1px solid var(--border);
+  animation:fadeUp .8s .8s ease both;
+}
+.h-stat{
+  padding:24px 44px;text-align:center;
+  border-right:1px solid var(--border);position:relative;
+}
+.h-stat:last-child{border-right:none}
+.h-stat::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--purple),transparent);
+  opacity:0;transition:opacity .3s;
+}
+.h-stat:hover::before{opacity:1}
+.h-stat-num{
+  font-family:'Orbitron',monospace;font-size:2.2rem;font-weight:700;
+  background:linear-gradient(135deg,var(--purple),var(--orange));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  line-height:1;
+}
+.h-stat-label{color:var(--muted);font-size:0.7rem;letter-spacing:3px;text-transform:uppercase;margin-top:6px}
+
+.featured-bar{
+  margin-top:48px;display:flex;align-items:center;gap:28px;flex-wrap:wrap;justify-content:center;
+  animation:fadeUp .8s .95s ease both;
+}
+.featured-label{color:var(--muted);font-size:0.68rem;letter-spacing:3px;text-transform:uppercase}
+.featured-logos{display:flex;gap:24px;flex-wrap:wrap;align-items:center}
+.feat-logo{
+  color:rgba(255,255,255,0.2);font-family:'Orbitron',monospace;
+  font-weight:700;font-size:0.82rem;letter-spacing:2px;
+  transition:color .25s;
+}
+.feat-logo:hover{color:var(--purple)}
+
+/* ─── SECTION COMMONS ─── */
+.section{padding:100px 80px;max-width:1300px;margin:0 auto;position:relative;z-index:5}
+.sec-tag{
+  display:inline-flex;align-items:center;gap:8px;
+  color:var(--orange);font-family:'Orbitron',monospace;font-size:0.65rem;
+  letter-spacing:4px;text-transform:uppercase;margin-bottom:16px;
+}
+.sec-tag::before{content:'';width:28px;height:2px;background:linear-gradient(90deg,var(--orange),var(--purple))}
+h2{
+  font-family:'Orbitron',monospace;
+  font-size:clamp(1.8rem,3.5vw,3.2rem);
+  font-weight:800;line-height:1.1;letter-spacing:-0.5px;
+  text-transform:uppercase;color:var(--text);margin-bottom:14px;
+}
+h2 .hl{
+  background:linear-gradient(135deg,var(--purple),var(--orange));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.sec-sub{color:var(--muted);font-size:1rem;max-width:520px;line-height:1.85;margin-bottom:56px}
+
+/* ─── MARQUEE ─── */
+.marquee-wrap{
+  overflow:hidden;padding:22px 0;
+  border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+  background:var(--bg2);position:relative;
+}
+.marquee-wrap::before,.marquee-wrap::after{
+  content:'';position:absolute;top:0;bottom:0;width:120px;z-index:2;
+}
+.marquee-wrap::before{left:0;background:linear-gradient(90deg,var(--bg2),transparent)}
+.marquee-wrap::after{right:0;background:linear-gradient(-90deg,var(--bg2),transparent)}
+.mq-track{display:flex;animation:mqScroll 22s linear infinite;width:max-content}
+.mq-item{
+  color:var(--muted);font-family:'Orbitron',monospace;font-size:0.65rem;
+  letter-spacing:4px;text-transform:uppercase;white-space:nowrap;
+  padding:0 28px;border-right:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;
+}
+.mq-item .mq-dot{width:6px;height:6px;background:var(--orange);clip-path:polygon(50% 0%,100% 50%,50% 100%,0% 50%)}
+@keyframes mqScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ─── FEATURES GRID ─── */
+.features-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:1px;
+  background:var(--border);
+  border:1px solid var(--border);
+}
+.feat-card{
+  background:var(--bg2);padding:40px 32px;
+  position:relative;overflow:hidden;cursor:default;
+  transition:background .3s;
+}
+.feat-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--purple),var(--orange),var(--cyan));
+  transform:scaleX(0);transform-origin:left;transition:transform .4s ease;
+}
+.feat-card::after{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(168,85,247,0.06),transparent);
+  opacity:0;transition:opacity .3s;
+}
+.feat-card:hover{background:var(--bg3)}
+.feat-card:hover::before{transform:scaleX(1)}
+.feat-card:hover::after{opacity:1}
+.feat-card:hover .feat-icon{
+  box-shadow:0 0 30px var(--purple-glow);
+  border-color:var(--purple);
+  transform:scale(1.1) rotate(3deg);
+}
+.feat-icon{
+  width:54px;height:54px;
+  background:rgba(168,85,247,0.08);
+  border:1px solid rgba(168,85,247,0.3);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.4rem;margin-bottom:22px;
+  clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);
+  transition:all .3s;
+}
+.feat-card h3{
+  font-family:'Orbitron',monospace;font-size:0.82rem;font-weight:700;
+  letter-spacing:1px;text-transform:uppercase;margin-bottom:12px;color:var(--text);
+}
+.feat-card p{color:var(--muted);font-size:0.9rem;line-height:1.8;font-weight:400}
+
+/* ─── HIGHLIGHT SECTION (split) ─── */
+.split-section{
+  display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;
+  padding:100px 80px;max-width:1300px;margin:0 auto;position:relative;z-index:5;
+}
+.split-section.reverse{direction:rtl}
+.split-section.reverse > *{direction:ltr}
+.split-visual{
+  position:relative;
+  background:var(--bg2);
+  border:1px solid var(--border);
+  padding:40px;min-height:340px;
+  display:flex;flex-direction:column;justify-content:center;
+}
+.split-visual::before{
+  content:'';position:absolute;top:-1px;left:-1px;right:-1px;bottom:-1px;
+  background:linear-gradient(135deg,rgba(168,85,247,0.3),transparent 50%,rgba(249,115,22,0.2));
+  border-radius:0;z-index:-1;opacity:0.6;
+}
+.split-visual .vis-tag{
+  font-family:'Orbitron',monospace;font-size:0.6rem;letter-spacing:3px;
+  color:var(--cyan);text-transform:uppercase;margin-bottom:16px;
+}
+.split-visual .vis-title{
+  font-family:'Orbitron',monospace;font-size:1.1rem;font-weight:700;
+  color:var(--text);margin-bottom:8px;
+}
+.split-visual .vis-sub{color:var(--muted);font-size:0.85rem;line-height:1.7}
+.progress-bar{margin-top:20px}
+.pb-label{display:flex;justify-content:space-between;margin-bottom:6px;font-size:0.75rem;color:var(--muted);font-family:'Orbitron',monospace;letter-spacing:1px}
+.pb-track{height:4px;background:rgba(255,255,255,0.06);position:relative;overflow:hidden}
+.pb-fill{height:100%;background:linear-gradient(90deg,var(--purple),var(--orange));transition:width 1.5s ease}
+.pb-fill.animated{width:0!important}
+.split-list{list-style:none;margin-top:10px}
+.split-list li{
+  display:flex;align-items:center;gap:12px;
+  padding:10px 0;border-bottom:1px solid rgba(168,85,247,0.08);
+  font-size:0.9rem;color:var(--muted);
+}
+.split-list li::before{
+  content:'▶';color:var(--orange);font-size:0.55rem;flex-shrink:0;
+}
+.split-list li.on{color:var(--text)}
+.split-list li.on::before{color:var(--purple)}
+
+/* ─── STEPS ─── */
+.steps-bg{background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.steps-inner{padding:100px 80px;max-width:1200px;margin:0 auto;text-align:center;position:relative;z-index:5}
+.steps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:60px;position:relative}
+.steps-grid::before{
+  content:'';position:absolute;top:36px;left:16.5%;right:16.5%;height:1px;
+  background:linear-gradient(90deg,transparent,var(--purple),var(--orange),var(--cyan),transparent);
+  z-index:0;
+}
+.step-card{
+  background:var(--bg);padding:44px 32px;
+  border:1px solid var(--border);
+  position:relative;z-index:1;transition:all .3s;
+}
+.step-card:hover{border-color:var(--purple);box-shadow:0 0 40px rgba(168,85,247,0.1)}
+.step-num{
+  width:72px;height:72px;
+  background:linear-gradient(135deg,var(--purple2),var(--purple));
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Orbitron',monospace;font-weight:900;font-size:1.6rem;
+  color:#fff;margin:0 auto 28px;
+  clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
+  transition:all .3s;
+}
+.step-card:hover .step-num{
+  background:linear-gradient(135deg,var(--orange2),var(--orange));
+  filter:drop-shadow(0 0 15px var(--orange));
+}
+.step-card h3{
+  font-family:'Orbitron',monospace;font-size:0.85rem;font-weight:700;
+  letter-spacing:1px;text-transform:uppercase;margin-bottom:12px;
+}
+.step-card p{color:var(--muted);font-size:0.88rem;line-height:1.8}
+
+/* ─── TESTIMONIALS ─── */
+.testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.t-card{
+  background:var(--bg2);border:1px solid var(--border);padding:36px;
+  position:relative;overflow:hidden;transition:all .35s;
+}
+.t-card::before{
+  content:'';position:absolute;top:0;left:0;width:2px;height:0;
+  background:linear-gradient(180deg,var(--purple),var(--orange));
+  transition:height .4s ease;
+}
+.t-card:hover{transform:translateY(-6px);box-shadow:0 20px 60px rgba(0,0,0,0.5),0 0 30px rgba(168,85,247,0.1)}
+.t-card:hover::before{height:100%}
+.t-card::after{
+  content:'"';position:absolute;top:-10px;right:20px;
+  font-family:'Orbitron',monospace;font-size:6rem;
+  color:rgba(168,85,247,0.07);line-height:1;pointer-events:none;
+}
+.t-quote{color:var(--muted);font-size:0.92rem;line-height:1.9;margin-bottom:28px;font-style:italic}
+.t-author{display:flex;align-items:center;gap:14px}
+.t-avatar{
+  width:44px;height:44px;
+  background:linear-gradient(135deg,var(--purple2),var(--orange));
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Orbitron',monospace;font-weight:700;font-size:1rem;color:#fff;
+  clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
+  flex-shrink:0;
+}
+.t-name{font-family:'Orbitron',monospace;font-size:0.75rem;font-weight:700;letter-spacing:1px;color:var(--text)}
+.t-role{color:var(--muted);font-size:0.75rem;margin-top:3px;font-family:'Rajdhani',sans-serif}
+
+/* ─── TRUSTED BRANDS ─── */
+.brands-section{
+  background:var(--bg2);border-top:1px solid var(--border);
+  padding:60px 80px;text-align:center;position:relative;z-index:5;
+}
+.brands-label{color:var(--muted);font-family:'Orbitron',monospace;font-size:0.65rem;letter-spacing:4px;text-transform:uppercase;margin-bottom:28px}
+.brands-grid{display:flex;gap:48px;justify-content:center;flex-wrap:wrap;align-items:center}
+.brand-name{
+  color:rgba(255,255,255,0.15);font-family:'Orbitron',monospace;
+  font-weight:700;font-size:0.9rem;letter-spacing:2px;transition:all .3s;
+}
+.brand-name:hover{color:var(--purple);text-shadow:0 0 20px var(--purple)}
+
+/* ─── ALL FEATURES LIST ─── */
+.all-features{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:1px;
+  background:var(--border);border:1px solid var(--border);
+  margin-top:0;
+}
+.af-item{
+  background:var(--bg2);padding:28px 24px;
+  display:flex;align-items:flex-start;gap:14px;
+  transition:background .3s;
+}
+.af-item:hover{background:var(--bg3)}
+.af-item:hover .af-icon{color:var(--orange)}
+.af-icon{font-size:1.1rem;flex-shrink:0;color:var(--purple);transition:color .3s}
+.af-text h4{font-family:'Orbitron',monospace;font-size:0.72rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;color:var(--text)}
+.af-text p{color:var(--muted);font-size:0.8rem;line-height:1.6}
+
+/* ─── FAQ ─── */
+.faq-section{padding:100px 80px;max-width:900px;margin:0 auto;position:relative;z-index:5}
+.faq-item{
+  border:1px solid var(--border);margin-bottom:2px;
+  transition:border-color .3s;
+}
+.faq-item.open{border-color:var(--purple)}
+.faq-q{
+  padding:22px 28px;display:flex;align-items:center;justify-content:space-between;
+  cursor:pointer;font-family:'Orbitron',monospace;font-size:0.78rem;
+  font-weight:600;letter-spacing:1px;color:var(--text);transition:color .25s;
+  user-select:none;
+}
+.faq-q:hover{color:var(--purple)}
+.faq-icon{
+  width:28px;height:28px;border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1rem;color:var(--purple);transition:transform .3s,border-color .3s;flex-shrink:0;
+}
+.faq-item.open .faq-icon{transform:rotate(45deg);border-color:var(--orange);color:var(--orange)}
+.faq-a{
+  max-height:0;overflow:hidden;
+  transition:max-height .4s ease,padding .3s;
+  color:var(--muted);font-size:0.9rem;line-height:1.8;
+}
+.faq-item.open .faq-a{max-height:200px;padding:0 28px 22px}
+
+/* ─── PRICING ─── */
+.pricing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.price-card{
+  background:var(--bg2);border:1px solid var(--border);padding:44px 36px;
+  position:relative;overflow:hidden;transition:all .35s;
+}
+.price-card.featured{
+  border-color:var(--purple);
+  background:linear-gradient(135deg,rgba(168,85,247,0.08),rgba(124,58,237,0.05));
+  box-shadow:0 0 60px rgba(168,85,247,0.15),inset 0 0 60px rgba(168,85,247,0.03);
+}
+.price-card:not(.featured):hover{
+  border-color:rgba(168,85,247,0.4);
+  transform:translateY(-6px);
+  box-shadow:0 20px 60px rgba(0,0,0,0.5);
+}
+.feat-pill{
+  position:absolute;top:0;left:50%;transform:translateX(-50%);
+  background:linear-gradient(135deg,var(--purple2),var(--purple));
+  color:#fff;font-family:'Orbitron',monospace;font-size:0.6rem;letter-spacing:2px;
+  padding:5px 20px;text-transform:uppercase;
+  clip-path:polygon(6px 0%,100% 0%,calc(100%-6px) 100%,0% 100%);
+}
+.price-tier{color:var(--muted);font-family:'Orbitron',monospace;font-size:0.65rem;letter-spacing:4px;text-transform:uppercase;margin-bottom:16px}
+.price-amount{
+  font-family:'Orbitron',monospace;font-size:3.6rem;font-weight:800;
+  line-height:1;letter-spacing:-2px;margin-bottom:8px;
+  background:linear-gradient(135deg,var(--text),rgba(226,232,240,0.7));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.price-card.featured .price-amount{
+  background:linear-gradient(135deg,var(--purple),var(--orange));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.price-amount .sym{font-size:1.5rem;vertical-align:top;margin-top:10px;display:inline-block}
+.price-amount .per{font-family:'Rajdhani',sans-serif;font-size:1rem;font-weight:400;letter-spacing:0;opacity:0.5}
+.price-desc{color:var(--muted);font-family:'Orbitron',monospace;font-size:0.65rem;letter-spacing:2px;margin-bottom:28px;text-transform:uppercase}
+.price-divider{height:1px;background:var(--border);margin-bottom:24px}
+.price-feats{list-style:none;margin-bottom:36px}
+.price-feats li{
+  display:flex;align-items:center;gap:10px;
+  font-size:0.88rem;margin-bottom:12px;color:var(--muted);
+}
+.price-feats li.on{color:var(--text)}
+.price-feats li::before{
+  content:'▶';color:rgba(168,85,247,0.3);font-size:0.5rem;flex-shrink:0;
+}
+.price-feats li.on::before{color:var(--purple)}
+.btn-price{
+  width:100%;padding:14px;
+  border:1px solid rgba(168,85,247,0.4);background:transparent;color:var(--purple);
+  font-family:'Orbitron',monospace;font-size:0.68rem;letter-spacing:2px;
+  text-transform:uppercase;cursor:pointer;transition:all .3s;
+  clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);
+}
+.btn-price:hover{background:rgba(168,85,247,0.15);box-shadow:var(--glow-p)}
+.btn-price.active{
+  background:linear-gradient(135deg,var(--purple2),var(--purple));
+  border-color:transparent;color:#fff;box-shadow:var(--glow-p);
+}
+.btn-price.active:hover{
+  background:linear-gradient(135deg,var(--orange2),var(--orange));
+  box-shadow:var(--glow-o);
+}
+
+/* ─── CTA BANNER ─── */
+.cta-banner{
+  margin:0 80px 100px;
+  background:var(--bg2);
+  border:1px solid var(--border);
+  padding:80px;text-align:center;
+  position:relative;overflow:hidden;z-index:5;
+}
+.cta-banner::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 60% 80% at 50% 50%,rgba(168,85,247,0.1),transparent 70%);
+  pointer-events:none;
+}
+.cta-banner::after{
+  content:'';position:absolute;top:-1px;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--purple),var(--orange),var(--cyan),transparent);
+}
+.cta-banner h2{position:relative;z-index:1;font-size:clamp(1.8rem,3.5vw,3.5rem)}
+.cta-banner p{color:var(--muted);max-width:480px;margin:16px auto 44px;font-size:1rem;line-height:1.8;position:relative;z-index:1}
+.cta-banner .btn-xl{position:relative;z-index:1}
+
+/* ─── SUPPORT SECTION ─── */
+.support-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.support-card{
+  background:var(--bg2);border:1px solid var(--border);padding:40px 32px;
+  transition:all .3s;position:relative;overflow:hidden;
+}
+.support-card::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--purple),var(--orange));
+  transform:scaleX(0);transform-origin:left;transition:transform .4s;
+}
+.support-card:hover{border-color:rgba(168,85,247,0.3);transform:translateY(-4px)}
+.support-card:hover::after{transform:scaleX(1)}
+.support-icon{font-size:2rem;margin-bottom:20px}
+.support-card h3{font-family:'Orbitron',monospace;font-size:0.82rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px}
+.support-card p{color:var(--muted);font-size:0.88rem;line-height:1.8}
+.support-link{
+  display:inline-flex;align-items:center;gap:8px;margin-top:16px;
+  color:var(--purple);font-family:'Orbitron',monospace;font-size:0.68rem;
+  letter-spacing:2px;text-transform:uppercase;text-decoration:none;transition:color .25s;
+}
+.support-link:hover{color:var(--orange)}
+.support-link::after{content:'→';transition:transform .25s}
+.support-link:hover::after{transform:translateX(4px)}
+
+/* ─── FOOTER ─── */
+footer{
+  background:var(--bg2);border-top:1px solid var(--border);
+  padding:80px;
+  display:grid;grid-template-columns:1.8fr repeat(5,1fr);gap:40px;
+  position:relative;z-index:5;
+}
+footer::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--purple),var(--orange),transparent);
+}
+.footer-brand .logo{font-size:1.3rem}
+.footer-brand p{color:var(--muted);font-size:0.85rem;margin-top:14px;line-height:1.8;max-width:200px;font-family:'Rajdhani',sans-serif}
+.footer-col h4{
+  font-family:'Orbitron',monospace;font-size:0.65rem;letter-spacing:3px;text-transform:uppercase;
+  color:var(--orange);margin-bottom:20px;
+}
+.footer-col ul{list-style:none}
+.footer-col li{margin-bottom:10px}
+.footer-col a{
+  color:var(--muted);text-decoration:none;font-size:0.85rem;
+  transition:all .2s;font-family:'Rajdhani',sans-serif;
+}
+.footer-col a:hover{color:var(--purple);padding-left:6px}
+.footer-bottom{
+  border-top:1px solid var(--border);padding:22px 80px;
+  display:flex;align-items:center;justify-content:space-between;
+  color:var(--muted);font-family:'Orbitron',monospace;font-size:0.62rem;letter-spacing:1px;
+  position:relative;z-index:5;background:var(--bg2);
+}
+.footer-links{display:flex;gap:24px}
+.footer-links a{color:var(--muted);text-decoration:none;transition:color .2s}
+.footer-links a:hover{color:var(--purple)}
+
+/* ─── SCROLL ANIMATIONS ─── */
+/* Base states */
+.sa-fade{opacity:0;transition:opacity .8s ease,transform .8s ease}
+.sa-up{opacity:0;transform:translateY(50px);transition:opacity .8s ease,transform .8s ease}
+.sa-left{opacity:0;transform:translateX(-50px);transition:opacity .8s ease,transform .8s ease}
+.sa-right{opacity:0;transform:translateX(50px);transition:opacity .8s ease,transform .8s ease}
+.sa-scale{opacity:0;transform:scale(0.85);transition:opacity .8s ease,transform .8s ease}
+.sa-flip{opacity:0;transform:rotateY(-20deg);transition:opacity .9s ease,transform .9s ease}
+/* Visible state */
+.sa-fade.visible,.sa-up.visible,.sa-left.visible,.sa-right.visible,.sa-scale.visible,.sa-flip.visible{
+  opacity:1;transform:none;
+}
+/* Stagger delays */
+.d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}
+.d4{transition-delay:.4s}.d5{transition-delay:.5s}.d6{transition-delay:.6s}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:1100px){
+  .features-grid,.testi-grid,.pricing-grid,.all-features{grid-template-columns:1fr 1fr}
+  .steps-grid{grid-template-columns:1fr}
+  .split-section{grid-template-columns:1fr;gap:40px}
+  .split-section.reverse{direction:ltr}
+  footer{grid-template-columns:1fr 1fr 1fr;padding:48px 32px}
+  .section,.steps-inner,.faq-section,.cta-banner{padding-left:32px;padding-right:32px}
+  .brands-section{padding:48px 32px}
+  .footer-bottom{padding:16px 32px;flex-direction:column;gap:10px;text-align:center}
+}
+@media(max-width:768px){
+  nav{padding:0 20px}
+  .nav-links{display:none}
+  .features-grid,.testi-grid,.pricing-grid,.all-features,.support-grid{grid-template-columns:1fr}
+  .hero-stats{flex-direction:column;border:none;gap:4px}
+  .h-stat{border-right:none;border:1px solid var(--border)}
+  footer{grid-template-columns:1fr 1fr;padding:40px 20px}
+}
+</style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+<div class="hex-overlay"></div>
+<div id="cursor"></div>
+<div id="cursor-inner"></div>
+
+<div class="wrapper">
+
+<!-- ─── NAV ─── -->
+<nav>
+  <div class="logo">DORIK</div>
+  <ul class="nav-links">
+    <li><a href="#features">Product</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#agencies">Agencies</a></li>
+    <li><a href="#support">Support</a></li>
+  </ul>
+  <div class="nav-actions">
+    <button class="btn-ghost">Login</button>
+    <button class="btn-nav">Sign Up</button>
+  </div>
+</nav>
+
+<!-- ─── HERO ─── -->
+<section class="hero">
+  <div class="hero-scanline"></div>
+  <div class="hero-radial"></div>
+  <div class="hero-tag"><span class="tag-dot"></span> AI-Powered Website Builder — v4.0</div>
+  <h1>
+    <span class="line1">Build Websites</span>
+    <span class="line2">With the Power of AI</span>
+    <span class="line3">No Code · No Debug · No Limits</span>
+  </h1>
+  <p class="hero-sub">Build full-scale websites with AI without debugging anything. Finish a website in minutes — simple, intuitive, and easily learned by beginners.</p>
+  <div class="hero-cta">
+    <button class="btn-xl"><span>Try it Free →</span></button>
+    <button class="btn-sec">Browse Templates</button>
+  </div>
+  <div class="hero-stats">
+    <div class="h-stat"><div class="h-stat-num" data-target="100">0</div><div class="h-stat-label">K+ Users</div></div>
+    <div class="h-stat"><div class="h-stat-num" data-target="110">0</div><div class="h-stat-label">Templates</div></div>
+    <div class="h-stat"><div class="h-stat-num" data-target="250">0</div><div class="h-stat-label">UI Blocks</div></div>
+    <div class="h-stat"><div class="h-stat-num" data-target="20">0</div><div class="h-stat-label">Elements</div></div>
+  </div>
+  <div class="featured-bar">
+    <span class="featured-label">Featured on</span>
+    <div class="featured-logos">
+      <span class="feat-logo">USA Today</span>
+      <span class="feat-logo">CNN</span>
+      <span class="feat-logo">PC Mag</span>
+      <span class="feat-logo">HubSpot</span>
+      <span class="feat-logo">US News</span>
+    </div>
+  </div>
+</section>
+
+<!-- ─── MARQUEE ─── -->
+<div class="marquee-wrap">
+  <div class="mq-track">
+    <span class="mq-item"><span class="mq-dot"></span> AI Website Builder</span>
+    <span class="mq-item"><span class="mq-dot"></span> No-Code Platform</span>
+    <span class="mq-item"><span class="mq-dot"></span> Drag &amp; Drop</span>
+    <span class="mq-item"><span class="mq-dot"></span> 110+ Templates</span>
+    <span class="mq-item"><span class="mq-dot"></span> White-Label CMS</span>
+    <span class="mq-item"><span class="mq-dot"></span> Airtable Sync</span>
+    <span class="mq-item"><span class="mq-dot"></span> Free SSL</span>
+    <span class="mq-item"><span class="mq-dot"></span> Global CDN</span>
+    <span class="mq-item"><span class="mq-dot"></span> AI Copywriter</span>
+    <span class="mq-item"><span class="mq-dot"></span> Web Analytics</span>
+    <span class="mq-item"><span class="mq-dot"></span> Payment Integration</span>
+    <span class="mq-item"><span class="mq-dot"></span> AI Website Builder</span>
+    <span class="mq-item"><span class="mq-dot"></span> No-Code Platform</span>
+    <span class="mq-item"><span class="mq-dot"></span> Drag &amp; Drop</span>
+    <span class="mq-item"><span class="mq-dot"></span> 110+ Templates</span>
+    <span class="mq-item"><span class="mq-dot"></span> White-Label CMS</span>
+    <span class="mq-item"><span class="mq-dot"></span> Airtable Sync</span>
+    <span class="mq-item"><span class="mq-dot"></span> Free SSL</span>
+    <span class="mq-item"><span class="mq-dot"></span> Global CDN</span>
+    <span class="mq-item"><span class="mq-dot"></span> AI Copywriter</span>
+    <span class="mq-item"><span class="mq-dot"></span> Web Analytics</span>
+    <span class="mq-item"><span class="mq-dot"></span> Payment Integration</span>
+  </div>
+</div>
+
+<!-- ─── CORE FEATURES ─── -->
+<section class="section" id="features">
+  <div class="sa-up">
+    <div class="sec-tag">Core Modules</div>
+    <h2>Everything you need to<br><span class="hl">Build & Launch</span></h2>
+    <p class="sec-sub">From AI generation to drag-and-drop, Dorik gives you the full toolkit without any of the complexity.</p>
+  </div>
+  <div class="features-grid">
+    <div class="feat-card sa-up d1"><div class="feat-icon">⚡</div><h3>AI Generation</h3><p>Type a prompt, receive a complete website. Layouts, copy, and images in seconds.</p></div>
+    <div class="feat-card sa-up d2"><div class="feat-icon">✍️</div><h3>AI Copywriter</h3><p>Generate compelling content in two steps — a prompt and a click. No blank page ever.</p></div>
+    <div class="feat-card sa-up d3"><div class="feat-icon">🖼️</div><h3>AI Images</h3><p>Describe any image. AI renders it pixel-perfect — no stock library needed.</p></div>
+    <div class="feat-card sa-up d1"><div class="feat-icon">🧩</div><h3>Drag &amp; Drop</h3><p>250+ pre-designed UI blocks. Build anything you imagine, no code required.</p></div>
+    <div class="feat-card sa-up d2"><div class="feat-icon">🌐</div><h3>Any Language</h3><p>Build websites in any language globally. Full multilingual support out of the box.</p></div>
+    <div class="feat-card sa-up d3"><div class="feat-icon">📊</div><h3>Analytics</h3><p>Measure user behavior across every page. Data-driven decisions built in.</p></div>
+  </div>
+</section>
+
+<!-- ─── SPLIT: AI Builder ─── -->
+<div class="split-section">
+  <div class="sa-left">
+    <div class="sec-tag">AI-Powered</div>
+    <h2>Prompt to website.<br><span class="hl">Zero debug.</span></h2>
+    <p class="sec-sub">Bring your creative vision to life with Dorik AI. Full creative freedom from a single text prompt.</p>
+    <ul class="split-list">
+      <li class="on">Website Generation from any prompt</li>
+      <li class="on">AI-Generated Text &amp; Images</li>
+      <li class="on">Build in any language globally</li>
+      <li>Deploy with one click</li>
+    </ul>
+    <button class="btn-xl" style="margin-top:32px"><span>Try Dorik AI →</span></button>
+  </div>
+  <div class="split-visual sa-right">
+    <div class="vis-tag">// Live Preview</div>
+    <div class="vis-title">AI is building your site...</div>
+    <div class="vis-sub">Prompt: "Build a website for my coffeeshop"</div>
+    <div class="progress-bar">
+      <div class="pb-label"><span>Generating Layout</span><span id="pb1-val">0%</span></div>
+      <div class="pb-track"><div class="pb-fill" id="pb1" style="width:0%"></div></div>
+    </div>
+    <div class="progress-bar" style="margin-top:12px">
+      <div class="pb-label"><span>Writing Copy</span><span id="pb2-val">0%</span></div>
+      <div class="pb-track"><div class="pb-fill" id="pb2" style="width:0%;background:linear-gradient(90deg,var(--orange),var(--cyan))"></div></div>
+    </div>
+    <div class="progress-bar" style="margin-top:12px">
+      <div class="pb-label"><span>Rendering Images</span><span id="pb3-val">0%</span></div>
+      <div class="pb-track"><div class="pb-fill" id="pb3" style="width:0%;background:linear-gradient(90deg,var(--cyan),var(--purple))"></div></div>
+    </div>
+    <div style="margin-top:20px;font-family:'Orbitron',monospace;font-size:0.7rem;color:var(--cyan);letter-spacing:2px">✓ WEBSITE READY IN 3.8s</div>
+  </div>
+</div>
+
+<!-- ─── SPLIT: No-Code Builder ─── -->
+<div class="split-section reverse">
+  <div class="sa-right">
+    <div class="sec-tag">No-Code</div>
+    <h2>Unleash creativity.<br><span class="hl">Zero code needed.</span></h2>
+    <p class="sec-sub">Create websites in minutes without any code. Say goodbye to lengthy development time.</p>
+    <ul class="split-list">
+      <li class="on">Drag &amp; Drop Builder</li>
+      <li class="on">110+ Beautiful Templates</li>
+      <li class="on">250+ UI Blocks</li>
+      <li class="on">Customize everything</li>
+    </ul>
+    <button class="btn-xl" style="margin-top:32px"><span>Try Dorik Now →</span></button>
+  </div>
+  <div class="split-visual sa-left">
+    <div class="vis-tag">// Builder Stats</div>
+    <div class="vis-title">Your Creative Toolkit</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px">
+      <div style="background:rgba(168,85,247,0.08);border:1px solid var(--border);padding:20px;text-align:center">
+        <div style="font-family:'Orbitron',monospace;font-size:2rem;font-weight:800;background:linear-gradient(135deg,var(--purple),var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent">110+</div>
+        <div style="font-size:0.7rem;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-top:4px">Templates</div>
+      </div>
+      <div style="background:rgba(249,115,22,0.08);border:1px solid rgba(249,115,22,0.2);padding:20px;text-align:center">
+        <div style="font-family:'Orbitron',monospace;font-size:2rem;font-weight:800;background:linear-gradient(135deg,var(--orange),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent">250+</div>
+        <div style="font-size:0.7rem;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-top:4px">UI Blocks</div>
+      </div>
+      <div style="background:rgba(34,211,238,0.08);border:1px solid rgba(34,211,238,0.2);padding:20px;text-align:center">
+        <div style="font-family:'Orbitron',monospace;font-size:2rem;font-weight:800;background:linear-gradient(135deg,var(--cyan),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent">20+</div>
+        <div style="font-size:0.7rem;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-top:4px">Elements</div>
+      </div>
+      <div style="background:rgba(168,85,247,0.04);border:1px solid var(--border);padding:20px;text-align:center">
+        <div style="font-family:'Orbitron',monospace;font-size:2rem;font-weight:800;color:var(--purple)">∞</div>
+        <div style="font-size:0.7rem;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-top:4px">Creativity</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── STEPS ─── -->
+<div class="steps-bg">
+  <div class="steps-inner">
+    <div class="sa-up"><div class="sec-tag" style="justify-content:center">Process</div></div>
+    <h2 class="sa-up d1">Three Steps to <span class="hl">Launch</span></h2>
+    <div class="steps-grid">
+      <div class="step-card sa-scale d1"><div class="step-num">01</div><h3>Write Prompt</h3><p>Describe your website idea in plain language. Dorik AI reads your intent instantly.</p></div>
+      <div class="step-card sa-scale d2"><div class="step-num">02</div><h3>AI Compiles</h3><p>Watch your site materialize — full layout, copy, and images generated automatically.</p></div>
+      <div class="step-card sa-scale d3"><div class="step-num">03</div><h3>Go Live</h3><p>Customize with drag-and-drop, connect your domain, publish in one click.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── WHITE LABEL ─── -->
+<div class="split-section" id="agencies">
+  <div class="sa-left">
+    <div class="sec-tag">For Agencies</div>
+    <h2>White-Label CMS<br><span class="hl">with an API</span></h2>
+    <p class="sec-sub">A complete solution to build websites under your brand for your clients. Your logo. Your colors. Your dashboard.</p>
+    <ul class="split-list">
+      <li class="on">Add your own brand logo &amp; colors</li>
+      <li class="on">Dedicated dashboard per client</li>
+      <li class="on">Build blogs, directories &amp; more</li>
+      <li class="on">Built-in client billing</li>
+      <li class="on">40% recurring affiliate commission</li>
+    </ul>
+    <button class="btn-xl" style="margin-top:32px"><span>Start Agency Trial →</span></button>
+  </div>
+  <div class="split-visual sa-right">
+    <div class="vis-tag">// Agency Dashboard</div>
+    <div class="vis-title">YourBrand Studio</div>
+    <div class="vis-sub" style="margin-bottom:20px">Powered by Dorik · White-Labeled</div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:rgba(168,85,247,0.07);border:1px solid var(--border)">
+        <span style="font-family:'Orbitron',monospace;font-size:0.7rem;color:var(--text)">Client: TechStartup.io</span>
+        <span style="font-size:0.65rem;color:var(--cyan);font-family:'Orbitron',monospace">LIVE ●</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:rgba(249,115,22,0.05);border:1px solid rgba(249,115,22,0.2)">
+        <span style="font-family:'Orbitron',monospace;font-size:0.7rem;color:var(--text)">Client: RestaurantCo</span>
+        <span style="font-size:0.65rem;color:var(--orange);font-family:'Orbitron',monospace">BUILDING ◌</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:rgba(34,211,238,0.05);border:1px solid rgba(34,211,238,0.15)">
+        <span style="font-family:'Orbitron',monospace;font-size:0.7rem;color:var(--text)">Client: Portfolio Ace</span>
+        <span style="font-size:0.65rem;color:var(--muted);font-family:'Orbitron',monospace">DRAFT ○</span>
+      </div>
+    </div>
+    <div style="margin-top:20px;padding:16px;background:rgba(168,85,247,0.06);border:1px solid var(--border)">
+      <div style="font-family:'Orbitron',monospace;font-size:0.65rem;color:var(--muted);letter-spacing:2px">MONTHLY REVENUE</div>
+      <div style="font-family:'Orbitron',monospace;font-size:1.8rem;font-weight:800;background:linear-gradient(135deg,var(--purple),var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent">$4,280</div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── TESTIMONIALS ─── -->
+<section class="section">
+  <div class="sa-up">
+    <div class="sec-tag">Wall of Love</div>
+    <h2>Loved by <span class="hl">100k+ Users</span></h2>
+    <p class="sec-sub">From designers to founders — real feedback from real builders worldwide.</p>
+  </div>
+  <div class="testi-grid">
+    <div class="t-card sa-left d1">
+      <p class="t-quote">I can't tell you how much I love Dorik! I can create beautiful websites without even touching a line of code.</p>
+      <div class="t-author"><div class="t-avatar">O</div><div><div class="t-name">Oday Mashalla</div><div class="t-role">Design Director @ humblebee</div></div></div>
+    </div>
+    <div class="t-card sa-up d2">
+      <p class="t-quote">One of the best website building tools. Great product!! The AI features alone are worth the upgrade.</p>
+      <div class="t-author"><div class="t-avatar">U</div><div><div class="t-name">Upen V.</div><div class="t-role">Founder @ Siteoly</div></div></div>
+    </div>
+    <div class="t-card sa-right d3">
+      <p class="t-quote">I'm so in love with this tool! Building websites has never been this FAST and EASY!</p>
+      <div class="t-author"><div class="t-avatar">L</div><div><div class="t-name">Laura Ang</div><div class="t-role">Design Fellow, On Deck</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── TRUSTED BRANDS ─── -->
+<div class="brands-section sa-up">
+  <div class="brands-label">♡ Loved by teams from</div>
+  <div class="brands-grid">
+    <span class="brand-name">Netflix</span>
+    <span class="brand-name">Flippa</span>
+    <span class="brand-name">Stanford</span>
+    <span class="brand-name">Taptap Send</span>
+    <span class="brand-name">NoCode France</span>
+    <span class="brand-name">Vivacom</span>
+  </div>
+</div>
+
+<!-- ─── ALL FEATURES ─── -->
+<section class="section">
+  <div class="sa-up">
+    <div class="sec-tag">Full Feature Set</div>
+    <h2>No Maintenance. <span class="hl">More Freedom.</span></h2>
+    <p class="sec-sub">Everything included. No hidden extras. Just build.</p>
+  </div>
+  <div class="all-features">
+    <div class="af-item sa-up d1"><span class="af-icon">🖥️</span><div class="af-text"><h4>Reliable Hosting & CDN</h4><p>AWS & DigitalOcean with global CDN.</p></div></div>
+    <div class="af-item sa-up d2"><span class="af-icon">🔐</span><div class="af-text"><h4>Free SSL/HTTPS</h4><p>Let's Encrypt certificate on every site.</p></div></div>
+    <div class="af-item sa-up d3"><span class="af-icon">👥</span><div class="af-text"><h4>Team Collaboration</h4><p>Design, feedback, and brainstorming together.</p></div></div>
+    <div class="af-item sa-up d4"><span class="af-icon">💳</span><div class="af-text"><h4>Payment Integration</h4><p>PayPal, Stripe & Gumroad without code.</p></div></div>
+    <div class="af-item sa-up d1"><span class="af-icon">♾️</span><div class="af-text"><h4>Unlimited Storage</h4><p>No limits on site storage or bandwidth.</p></div></div>
+    <div class="af-item sa-up d2"><span class="af-icon">📋</span><div class="af-text"><h4>Forms & Integrations</h4><p>Zapier, MailChimp, Airtable & more.</p></div></div>
+    <div class="af-item sa-up d3"><span class="af-icon">📈</span><div class="af-text"><h4>User Analytics</h4><p>Measure behavior across every page.</p></div></div>
+    <div class="af-item sa-up d4"><span class="af-icon">🔒</span><div class="af-text"><h4>Password Pages</h4><p>Protect pages, share securely with clients.</p></div></div>
+    <div class="af-item sa-up d1"><span class="af-icon">🔍</span><div class="af-text"><h4>Native SEO</h4><p>Optimize content for search & social.</p></div></div>
+    <div class="af-item sa-up d2"><span class="af-icon">🌐</span><div class="af-text"><h4>Custom Domain</h4><p>Connect any domain from any provider.</p></div></div>
+    <div class="af-item sa-up d3"><span class="af-icon">📤</span><div class="af-text"><h4>AI Code Export</h4><p>Export clean HTML/CSS/JS with media.</p></div></div>
+    <div class="af-item sa-up d4"><span class="af-icon">🔗</span><div class="af-text"><h4>Public API CMS</h4><p>Access your CMS data via public API.</p></div></div>
+  </div>
+</section>
+
+<!-- ─── PRICING ─── -->
+<section class="section" id="pricing">
+  <div class="sa-up" style="text-align:center">
+    <div class="sec-tag" style="justify-content:center">Access Tiers</div>
+    <h2>Choose Your <span class="hl">Power Level</span></h2>
+    <p class="sec-sub" style="margin:0 auto 56px">Start free. Unlock more as you scale. No hidden costs.</p>
+  </div>
+  <div class="pricing-grid">
+    <div class="price-card sa-left d1">
+      <div class="price-tier">Free</div>
+      <div class="price-amount"><span class="sym">$</span>0<span class="per"> / mo</span></div>
+      <div class="price-desc">// initialize_free</div>
+      <div class="price-divider"></div>
+      <ul class="price-feats">
+        <li class="on">Dorik subdomain</li>
+        <li class="on">110+ Templates</li>
+        <li class="on">250+ UI Blocks</li>
+        <li class="on">Unlimited pages</li>
+        <li>Custom domain</li>
+        <li>Forms & integrations</li>
+        <li>White-label CMS</li>
+      </ul>
+      <button class="btn-price">Get Started Free</button>
+    </div>
+    <div class="price-card featured sa-up d2">
+      <div class="feat-pill">Most Popular</div>
+      <div class="price-tier" style="margin-top:20px">Pro</div>
+      <div class="price-amount"><span class="sym">$</span>18<span class="per"> / mo</span></div>
+      <div class="price-desc">// unlock_creator_mode</div>
+      <div class="price-divider"></div>
+      <ul class="price-feats">
+        <li class="on">Everything in Free</li>
+        <li class="on">Custom domain</li>
+        <li class="on">AI Website Builder</li>
+        <li class="on">AI Copywriter & Images</li>
+        <li class="on">Payment integration</li>
+        <li class="on">Form integrations</li>
+        <li>White-label CMS</li>
+      </ul>
+      <button class="btn-price active">Activate Pro</button>
+    </div>
+    <div class="price-card sa-right d3">
+      <div class="price-tier">Agency</div>
+      <div class="price-amount"><span class="sym">$</span>49<span class="per"> / mo</span></div>
+      <div class="price-desc">// scale_your_agency</div>
+      <div class="price-divider"></div>
+      <ul class="price-feats">
+        <li class="on">Everything in Pro</li>
+        <li class="on">White-label CMS</li>
+        <li class="on">Client billing</li>
+        <li class="on">Team collaboration</li>
+        <li class="on">Priority support</li>
+        <li class="on">40% affiliate commission</li>
+        <li class="on">Public API access</li>
+      </ul>
+      <button class="btn-price">Activate Agency</button>
+    </div>
+  </div>
+</section>
+
+<!-- ─── SUPPORT ─── -->
+<section class="section" id="support">
+  <div class="sa-up">
+    <div class="sec-tag">Help Center</div>
+    <h2>Extended Support &<br><span class="hl">Community</span></h2>
+  </div>
+  <div class="support-grid">
+    <div class="support-card sa-up d1">
+      <div class="support-icon">📚</div>
+      <h3>Documentation</h3>
+      <p>Extensive guides on getting started, designing, and customizing your website from scratch.</p>
+      <a href="#" class="support-link">Read Docs</a>
+    </div>
+    <div class="support-card sa-up d2">
+      <div class="support-icon">💬</div>
+      <h3>Live Chat Support</h3>
+      <p>Always available on our support channels. Live chat or email — we'll get back to you fast.</p>
+      <a href="#" class="support-link">Start Live Chat</a>
+    </div>
+    <div class="support-card sa-up d3">
+      <div class="support-icon">👾</div>
+      <h3>Online Community</h3>
+      <p>Our dedicated forum where users help each other grow. Join 100k+ active builders.</p>
+      <a href="#" class="support-link">Join Community</a>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FAQ ─── -->
+<section class="faq-section">
+  <div class="sa-up">
+    <div class="sec-tag" style="justify-content:center">FAQ</div>
+    <h2 style="text-align:center;margin-bottom:48px">Builder <span class="hl">FAQs</span></h2>
+  </div>
+  <div class="faq-item sa-up d1">
+    <div class="faq-q" onclick="toggleFaq(this)"><span>How to create a website for free?</span><div class="faq-icon">+</div></div>
+    <div class="faq-a">Sign up for a free Dorik account, choose a template or start from scratch, use our AI or drag-and-drop builder to design your site, and publish it on a Dorik subdomain — all completely free, no credit card needed.</div>
+  </div>
+  <div class="faq-item sa-up d2">
+    <div class="faq-q" onclick="toggleFaq(this)"><span>How quickly can I publish a live site?</span><div class="faq-icon">+</div></div>
+    <div class="faq-a">With Dorik AI, you can have a fully-built site ready to publish in under 5 minutes. Simply type your prompt, review the generated site, make any tweaks, and hit publish. It's that fast.</div>
+  </div>
+  <div class="faq-item sa-up d3">
+    <div class="faq-q" onclick="toggleFaq(this)"><span>Do I need coding or design experience?</span><div class="faq-icon">+</div></div>
+    <div class="faq-a">Absolutely not. Dorik is built for everyone — from complete beginners to professional designers. The AI handles the heavy lifting, and our visual drag-and-drop builder makes customization effortless.</div>
+  </div>
+  <div class="faq-item sa-up d4">
+    <div class="faq-q" onclick="toggleFaq(this)"><span>What makes Dorik different from others?</span><div class="faq-icon">+</div></div>
+    <div class="faq-a">Dorik uniquely combines AI website generation, a full no-code builder, white-label CMS for agencies, and Airtable integration — all in one platform. No other builder matches this feature depth at our price point.</div>
+  </div>
+  <div class="faq-item sa-up d5">
+    <div class="faq-q" onclick="toggleFaq(this)"><span>What's included in unlimited storage & bandwidth?</span><div class="faq-icon">+</div></div>
+    <div class="faq-a">We don't meter or cap your site's storage or bandwidth usage. Your site can handle as much traffic and media as it needs, hosted reliably on AWS and DigitalOcean infrastructure with our global CDN.</div>
+  </div>
+</section>
+
+<!-- ─── CTA BANNER ─── -->
+<div class="cta-banner sa-up">
+  <h2>Ready to <span class="hl">Initialize</span>?</h2>
+  <p>Join over 100,000 happy users building beautiful websites faster than ever before with the power of AI.</p>
+  <button class="btn-xl"><span>Try Dorik Free →</span></button>
+</div>
+
+<!-- ─── FOOTER ─── -->
+<footer>
+  <div class="footer-brand">
+    <div class="logo">DORIK</div>
+    <p>AI-powered website builder for the next generation of creators and agencies.</p>
+  </div>
+  <div class="footer-col">
+    <h4>General</h4>
+    <ul>
+      <li><a href="#">About Dorik</a></li>
+      <li><a href="#">Public Roadmap</a></li>
+      <li><a href="#">Changelog</a></li>
+      <li><a href="#">Affiliate Program</a></li>
+    </ul>
+  </div>
+  <div class="footer-col">
+    <h4>Resources</h4>
+    <ul>
+      <li><a href="#">Documentation</a></li>
+      <li><a href="#">Tutorial Videos</a></li>
+      <li><a href="#">Community</a></li>
+      <li><a href="#">Dorik Blog</a></li>
+      <li><a href="#">Free Illustrations</a></li>
+    </ul>
+  </div>
+  <div class="footer-col">
+    <h4>Compare</h4>
+    <ul>
+      <li><a href="#">vs Webflow</a></li>
+      <li><a href="#">vs Framer</a></li>
+      <li><a href="#">vs Durable</a></li>
+      <li><a href="#">vs Renderforest</a></li>
+    </ul>
+  </div>
+  <div class="footer-col">
+    <h4>Solutions</h4>
+    <ul>
+      <li><a href="#">Small Business</a></li>
+      <li><a href="#">Portfolio</a></li>
+      <li><a href="#">Landing Page</a></li>
+      <li><a href="#">Membership</a></li>
+      <li><a href="#">Agencies</a></li>
+    </ul>
+  </div>
+  <div class="footer-col">
+    <h4>Follow Us</h4>
+    <ul>
+      <li><a href="#">Twitter</a></li>
+      <li><a href="#">LinkedIn</a></li>
+      <li><a href="#">Facebook</a></li>
+      <li><a href="#">Discord</a></li>
+      <li><a href="#">TikTok</a></li>
+    </ul>
+  </div>
+</footer>
+<div class="footer-bottom">
+  <span>© 2026 Dorik, Inc. All rights reserved.</span>
+  <div class="footer-links">
+    <a href="#">Terms & Conditions</a>
+    <a href="#">Privacy Policy</a>
+  </div>
+</div>
+
+</div><!-- /wrapper -->
+
+<script>
+// ─── CURSOR
+const cur = document.getElementById('cursor');
+const inn = document.getElementById('cursor-inner');
+let mx=0,my=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX;my=e.clientY;
+  cur.style.left=mx+'px';cur.style.top=my+'px';
+  setTimeout(()=>{inn.style.left=mx+'px';inn.style.top=my+'px'},50);
+});
+document.querySelectorAll('button,a,.feat-card,.t-card,.price-card,.step-card').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{
+    cur.style.width='42px';cur.style.height='42px';
+    cur.style.background='rgba(168,85,247,0.12)';cur.style.borderColor='var(--orange)';
+  });
+  el.addEventListener('mouseleave',()=>{
+    cur.style.width='20px';cur.style.height='20px';
+    cur.style.background='transparent';cur.style.borderColor='var(--purple)';
+  });
+});
+
+// ─── PARTICLES
+const canvas=document.getElementById('particles');
+const ctx=canvas.getContext('2d');
+let W,H,pts=[];
+function resizeCanvas(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+resizeCanvas();window.addEventListener('resize',()=>{resizeCanvas();initPts()});
+function initPts(){
+  pts=[];
+  const count=Math.floor(W*H/14000);
+  for(let i=0;i<count;i++){
+    pts.push({
+      x:Math.random()*W,y:Math.random()*H,
+      vx:(Math.random()-.5)*.4,vy:(Math.random()-.5)*.4,
+      r:Math.random()*2+0.5,
+      color:['rgba(168,85,247,','rgba(249,115,22,','rgba(34,211,238,'][Math.floor(Math.random()*3)]
+    });
+  }
+}
+initPts();
+function drawParticles(){
+  ctx.clearRect(0,0,W,H);
+  // Draw connections
+  for(let i=0;i<pts.length;i++){
+    for(let j=i+1;j<pts.length;j++){
+      const dx=pts[i].x-pts[j].x,dy=pts[i].y-pts[j].y;
+      const dist=Math.sqrt(dx*dx+dy*dy);
+      if(dist<130){
+        const alpha=(1-dist/130)*0.15;
+        ctx.beginPath();ctx.moveTo(pts[i].x,pts[i].y);ctx.lineTo(pts[j].x,pts[j].y);
+        ctx.strokeStyle=`rgba(168,85,247,${alpha})`;ctx.lineWidth=.5;ctx.stroke();
+      }
+    }
+  }
+  // Draw points
+  pts.forEach(p=>{
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle=p.color+'0.7)';ctx.fill();
+    p.x+=p.vx;p.y+=p.vy;
+    if(p.x<0||p.x>W)p.vx*=-1;
+    if(p.y<0||p.y>H)p.vy*=-1;
+  });
+  requestAnimationFrame(drawParticles);
+}
+drawParticles();
+
+// ─── COUNTER
+const counters=document.querySelectorAll('[data-target]');
+const cntObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(!e.isIntersecting)return;
+    const el=e.target,target=+el.dataset.target;
+    let cur=0;const step=target/60;
+    const t=setInterval(()=>{
+      cur+=step;if(cur>=target){cur=target;clearInterval(t)}
+      el.textContent=Math.floor(cur);
+    },20);
+    cntObs.unobserve(el);
+  });
+},{threshold:.5});
+counters.forEach(c=>cntObs.observe(c));
+
+// ─── SCROLL ANIMATIONS
+const scrollEls=document.querySelectorAll('.sa-fade,.sa-up,.sa-left,.sa-right,.sa-scale,.sa-flip');
+const saObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible')}});
+},{threshold:0.1});
+scrollEls.forEach(el=>saObs.observe(el));
+
+// ─── PROGRESS BARS (animate when visible)
+const pbSection=document.querySelector('.split-visual');
+if(pbSection){
+  const pbObs=new IntersectionObserver(entries=>{
+    if(!entries[0].isIntersecting)return;
+    animateBar('pb1','pb1-val',92,1400);
+    animateBar('pb2','pb2-val',78,1800);
+    animateBar('pb3','pb3-val',100,2200);
+    pbObs.disconnect();
+  },{threshold:.4});
+  pbObs.observe(pbSection);
+}
+function animateBar(id,valId,target,duration){
+  const bar=document.getElementById(id);
+  const val=document.getElementById(valId);
+  if(!bar||!val)return;
+  let start=null;
+  function step(ts){
+    if(!start)start=ts;
+    const prog=Math.min((ts-start)/duration,1);
+    const eased=1-Math.pow(1-prog,3);
+    const v=Math.floor(eased*target);
+    bar.style.width=v+'%';
+    val.textContent=v+'%';
+    if(prog<1)requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+// ─── FAQ TOGGLE
+function toggleFaq(el){
+  const item=el.parentElement;
+  const isOpen=item.classList.contains('open');
+  document.querySelectorAll('.faq-item').forEach(i=>i.classList.remove('open'));
+  if(!isOpen)item.classList.add('open');
+}
+
+// ─── NAV SCROLL
+window.addEventListener('scroll',()=>{
+  const nav=document.querySelector('nav');
+  nav.style.background=window.scrollY>60?'rgba(8,11,20,0.97)':'rgba(8,11,20,0.85)';
+});
+</script>
+</body>
+</html>
